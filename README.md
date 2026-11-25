@@ -26,7 +26,7 @@ All four skills use the standard `SKILL.md` format and work across OpenCode, Cla
 
 | Skill | File | Purpose |
 | :--- | :--- | :--- |
-| `writing` | [`skills/writing/SKILL.md`](./skills/writing/SKILL.md) | Core writing, editing, diagram, and technical-explanation rules plus a 6-point pre-output check for ADRs, specs, PRs, commits, tickets, and explanations. |
+| `writing` | [`skills/writing/SKILL.md`](./skills/writing/SKILL.md) | Core writing, editing, diagram, and technical-explanation rules plus a pre-output check for ADRs, specs, PRs, commits, tickets, and explanations. |
 | `c4-diagrams` | [`skills/c4-diagrams/SKILL.md`](./skills/c4-diagrams/SKILL.md) | C4 software architecture diagrams in Markdown/Mermaid (System Context L1, Container L2, Component L3, Code L4, Deployment, Dynamic) with strict abstraction purity and legends. |
 | `spanish-teaching` | [`skills/spanish-teaching/SKILL.md`](./skills/spanish-teaching/SKILL.md) | Direct, professional Rioplatense Spanish voice, slide/`ayudamemoria` separation, and Spanish prose bans for talks, classes, slides, and educational web guides. Load alongside `writing`. |
 | `daily-notes-summary` | [`skills/daily-notes-summary/SKILL.md`](./skills/daily-notes-summary/SKILL.md) | Sourced Obsidian daily-note, meeting-transcript, and direct-report note summarization with safe, repeatable, non-destructive writes. |
@@ -65,7 +65,7 @@ Key principles enforced across `writing`, `writer`, and `explainer`:
 
 - **Strict prerequisite order:** Never mention an option letter, component, or rule before establishing what it depends on.
 - **Layered audience progression:** Mixed-audience proposals start with a plain-language summary (no code, env vars, or option codes) and move step by step into current architecture, proposed changes, alternatives, trade-offs, and dependencies.
-- **Controlled redundancy for isolated reading:** Define each term fully where it first appears, and add brief inline reminders where later standalone sections (summary, code explanations, trade-off rows, dependencies) rely on earlier terms so readers can jump into any section without scrolling back.
+- **Isolated reading:** Readers may not have seen the agent's conversation and may start in any section. Define unfamiliar terms on first use and add brief reminders where standalone sections rely on earlier terms.
 - **Proof by failure mode:** When explaining why a rule or constraint matters, show what breaks if it is omitted.
 - **Honest boundaries:** Keep current behavior, prototype behavior, proposals, and unknowns distinct; label where every snippet comes from (real code/data, test fixture, prototype, or illustrative sketch); state `"No mitigation is proposed"` instead of inventing fake mitigations.
 - **Readable visuals:** Prefer small vertical flowcharts (`flowchart TB`) with plain labels—splitting Today and Proposed into separate 3–5 node diagrams—over wide multi-actor sequence diagrams. For full architecture maps, use `c4-diagrams`.
@@ -121,6 +121,10 @@ For `writer` and `explainer` outside OpenCode, copy the Markdown body below the 
 ```yaml
 model: provider/model-id#variant
 ```
+
+## Regression case
+
+Run `node --test tests/ticket-comments/check.test.mjs` to test the fixture-specific checker. [The case](./tests/ticket-comments/README.md) explains how to check a model's output and what the checker cannot verify.
 
 ## License
 
