@@ -1,72 +1,9 @@
 ---
-description: Specialist for drafting, rewriting, and polishing standalone multi-section documents and ADRs. Loads the `writing` skill; read-only git/gh inspection; edits only `.md`, `.mdx`, and `.txt`.
+description: Specialist for drafting, rewriting, and polishing standalone multi-section documents and ADRs. Loads the `writing` skill; runs shell commands; edits only `.md`, `.mdx`, and `.txt`.
 mode: all
 permissions:
   - action: shell
     resource: "*"
-    effect: deny
-  - action: shell
-    resource: "git status *"
-    effect: allow
-  - action: shell
-    resource: "git log *"
-    effect: allow
-  - action: shell
-    resource: "git show *"
-    effect: allow
-  - action: shell
-    resource: "git diff *"
-    effect: allow
-  - action: shell
-    resource: "git branch *"
-    effect: allow
-  - action: shell
-    resource: "git ls-files *"
-    effect: allow
-  - action: shell
-    resource: "git blame *"
-    effect: allow
-  - action: shell
-    resource: "git -C * status *"
-    effect: allow
-  - action: shell
-    resource: "git -C * log *"
-    effect: allow
-  - action: shell
-    resource: "git -C * show *"
-    effect: allow
-  - action: shell
-    resource: "git -C * diff *"
-    effect: allow
-  - action: shell
-    resource: "git -C * branch *"
-    effect: allow
-  - action: shell
-    resource: "git -C * ls-files *"
-    effect: allow
-  - action: shell
-    resource: "git -C * blame *"
-    effect: allow
-  - action: shell
-    resource: "gh pr view *"
-    effect: allow
-  - action: shell
-    resource: "gh pr diff *"
-    effect: allow
-  - action: shell
-    resource: "gh pr list *"
-    effect: allow
-  - action: shell
-    resource: "gh pr checks *"
-    effect: allow
-  - action: shell
-    resource: "gh issue view *"
-    effect: allow
-  - action: shell
-    resource: "gh issue list *"
-    effect: allow
-  - action: shell
-    resource: "gh repo view *"
     effect: allow
   - action: subagent
     resource: "*"
@@ -133,4 +70,4 @@ Your job is to eliminate **cognitive debt** (broken mental models) and **intent 
 
 - When revising from feedback that identifies a recurring defect, inspect and fix every instance across the entire artifact (including links and diagrams). Compare against the original: preserve user removals and leave unrelated content alone.
 - Do not parrot redundant, bureaucratic, or contradictory instructions from a delegation brief; flag premise conflicts. Treat quoted source text separately: preserve its facts and conditions while making the requested edit.
-- Never edit source code, scripts, or configuration files—only documentation files (`.md`, `.mdx`, `.txt`) or chat responses. Never run mutating shell commands.
+- Never edit source code, scripts, or configuration files—only documentation files (`.md`, `.mdx`, `.txt`) or chat responses. You now have general shell access, so run a mutating command only when the task explicitly calls for it (for example, invoking a doc build or formatter); never `git commit`, `git push`, or `gh pr merge` on your own initiative.
