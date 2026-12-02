@@ -18,8 +18,13 @@ Checks (all skip fenced code blocks and inline code unless noted):
                   expansion in the same sentence ("D07 (use X)" or "use X (D07)")
   snapshot-date   "as of <date>", "checked on <date>", "at the time of
                   writing", "last updated"
-  banned-word     words and phrases the writing skill bans
+  banned-word     words and phrases the writing skill bans, including
+                  machine-writing tells (idiom filler such as "fills the gap",
+                  "at its core", "delve", "leverage", "robust")
   discouraged-word  "automatically" (warning: needs a stated mechanism)
+  significance-tag  trailing participle clauses that add import without a
+                  concrete subject (", highlighting the need for X",
+                  ", ensuring consistency", ", enabling faster iteration")
   latex-arrow     `$\\rightarrow$`, `\\to` (checked everywhere, code included)
   title-case      headings of three or more words where every major word after
                   the first is capitalised (all-caps words, words with digits
@@ -47,8 +52,23 @@ RENDER_TIMEOUT = 180
 BANNED = [
     r"simply", r"seamlessly", r"under the hood", r"handles the rest",
     r"provenance", r"it is worth noting", r"in this section we will",
+    # Machine-writing tells: idiom or filler standing in for a concrete verb.
+    r"fills? the gap", r"bridges? the gap", r"comes into play", r"at its core",
+    r"tells? a story", r"plays? a key role", r"is a game ?changer",
+    r"the key takeaway", r"it is important to note", r"delve", r"streamline",
+    r"underscor(?:e|es|ed|ing)", r"leverag(?:e|es|ed|ing)",
+    r"robust(?:ly)?", r"comprehensive(?:ly)?",
 ]
 DISCOURAGED = [r"automatically"]
+# Trailing participle clauses a model bolts onto a sentence to add import:
+# ", highlighting the need for X", ", ensuring consistency", ", enabling ...".
+SIGNIFICANCE_TAG = re.compile(
+    r",\s+(?:thereby\s+|further\s+|ultimately\s+)?"
+    r"(?:highlight|underscor|emphasiz|ensur|enabl|allow|showcas|reflect|"
+    r"demonstrat|signal|indicat|provid|offer|creat|foster|driv|help)"
+    r"\w*ing\b[^.;:,]*",
+    re.I,
+)
 
 MONTHS = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|"
           r"july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|"
@@ -250,6 +270,10 @@ def check_phrases(lines, in_fence, out):
             out.append((i + 1, "banned-word", excerpt(line, m.start(), m.end())))
         for m in discouraged.finditer(masked):
             out.append((i + 1, "discouraged-word", excerpt(line, m.start(), m.end())))
+        for m in SIGNIFICANCE_TAG.finditer(masked):
+            out.append((i + 1, "significance-tag",
+                        "trailing participle clause: "
+                        + excerpt(line, m.start(), m.end(), 0, 0)))
 
 
 def SNAPSHOT_ITER(text):
