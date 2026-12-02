@@ -58,7 +58,19 @@ The goal of every artifact is to keep **cognitive debt** (eroded shared mental m
   - Pretentious or inflated vocabulary where a plain word works—explicitly banned: `"provenance"` (use `"source"` or `"origin"`).
 - **Proposals & ADRs:** Prefer `"This document proposes"` over `"We"` when framing options for review, and frame recommendations constructively rather than declaring `"we have a gap"` in outward-facing client/leadership docs.
 
-## 5. Artifact-specific rules
+## 5. Machine-writing tells
+
+These are the surface habits that make text read as machine-written even when every fact is correct and the structure is sound. They are distinct from the clarity rules above: those fix *what* is said, these fix *how it sounds*. Fix them at the sentence level before the artifact is considered done.
+
+- **Empty pronouns and vague referents.** Never use `one`, `this`, `it`, or `that` as the subject when its antecedent is a whole clause rather than a named noun. Name the noun. `"Your definitions match the code, and one fills the gap"` -> `"Your RetryPolicy definition matches the code and supplies the missing attempts field"`.
+- **Compliment and bracket frames.** Drop the balanced `"your X does A, and your Y does B"` frame used to reassure the reader. State the concrete fact instead of arranging it into praise: `"Your schema and your config are consistent; the config declares the timeout the schema omits"` -> `"The config declares the timeout the schema omits"`.
+- **Idiom where a verb belongs.** Cut stock phrases that gesture at meaning without carrying any: `fills the gap`, `bridges the gap`, `comes into play`, `at its core`, `tells a story`, `plays a key role`, `is a game changer`, `the key takeaway`. Replace each with the specific action or value.
+- **Trailing significance tags.** Delete the reflexive participle clause a model bolts onto the end of a sentence to add import: `..., highlighting the need for X`, `..., ensuring consistency`, `..., enabling faster iteration`, `..., underscoring the value of Y`. If the consequence matters, give it its own sentence with a concrete subject; if it does not, cut it.
+- **Symmetrical rhythm and rule-of-three.** Break up echo structures — three parallel items for their own sake, two clauses matched in length, lists where every line has the same shape. Vary sentence length and shape to match the meaning, not a template.
+- **Both-sides hedging that commits to nothing.** `"While X, it is also important to consider Y"` and similar frames state no decision. State the choice and the reason, or name the open question and who decides it.
+- **Manufactured transitions and recaps.** Cut `"As we saw earlier"`, `"Now let's turn to"`, `"In summary"`, and section-closing one-liners that restate what the reader just read unless the artifact is long enough that a real navigation aid is needed.
+
+## 6. Artifact-specific rules
 
 ### Reports, ADRs, roadmaps, and specs
 - Strip unrequested metadata headers (`Author:`, `Standard:`, `Target Repository:`), local file paths readers cannot access, and line numbers that drift on edit.
@@ -80,7 +92,7 @@ The goal of every artifact is to keep **cognitive debt** (eroded shared mental m
 - When a reader says `"I don't understand"`, `"simpler"`, or asks `"what does this mean?"`, drop abstract framing immediately, locate the missing prerequisite, and trace a single real example step by step.
 - Use one fixed term per concept, define unfamiliar jargon where it first appears (and briefly re-ground it inline if a later standalone part of a long explanation relies on it), and use plain ASCII arrows (`->`), never `$\rightarrow$`.
 
-## 6. Formatting, diagrams, and editing discipline
+## 7. Formatting, diagrams, and editing discipline
 
 - Use **sentence case** for headings (`The problem today`, not `The Problem Today`).
 - Use plain ASCII arrows (`->`), never LaTeX math (`$\rightarrow$`).
@@ -91,7 +103,7 @@ The goal of every artifact is to keep **cognitive debt** (eroded shared mental m
 - Number the steps of a flow diagram in its node or arrow labels (`1. Customer submits order`) so readers can follow the order; use `autonumber` in sequence diagrams.
 - Verify diagrams in their rendered form, including the relevant themes or screen sizes when practical. If rendering cannot be checked, say so; source inspection alone is not visual validation.
 
-## 7. Pre-output check
+## 8. Pre-output check
 
 Before saving or sending finished prose, verify:
 1. **Audience & scope:** Depth matches the reader; non-technical summaries have zero code, env vars, slugs, or option codes; no internal paths, headers, premature implementation clutter, or verification dumps remain.
@@ -101,4 +113,5 @@ Before saving or sending finished prose, verify:
 5. **Voice & visuals:** Zero banned phrases, hand-waving shortcuts, defensive disclaimers, or silently rewritten author wording; diagrams are simple, vertical when practical, and use plain labels.
 6. **Substance and scope:** Recheck the actual choices, source conditions, and unnecessary framing; design reasons are source-backed, effects are not presented as motives, and requested inferences are labeled. Revisions keep earlier feedback and do not incidentally alter code, flags, or Markdown syntax.
 7. **Cold-reader pass:** Re-read as a first-time reader across the whole artifact—actions and consequences connect, no essential explanation is deferred to another section, and intentional removals are respected.
-8. **Mechanical check:** For Markdown documents, run `python3 <skill dir>/scripts/check-doc.py <file>` and fix or consciously accept each finding; it renders Mermaid diagrams and flags broken anchors, unlinked ticket keys, unexplained codes, snapshot dates, banned words, LaTeX arrows, and Title Case headings.
+8. **Machine-writing tells:** No empty pronouns, compliment or bracket frames, idiom standing in for a verb, trailing significance tags, forced symmetry or rule-of-three, or both-sides hedging. Every sentence would survive being read aloud as something a person would actually say.
+9. **Mechanical check:** For Markdown documents, run `python3 <skill dir>/scripts/check-doc.py <file>` and fix or consciously accept each finding; it renders Mermaid diagrams and flags broken anchors, unlinked ticket keys, unexplained codes, snapshot dates, banned words, LaTeX arrows, and Title Case headings.
