@@ -1,6 +1,6 @@
 # Worked ADR pair
 
-Two versions of one decision: `good-adr.md` follows the `writing` skill, and `bad-adr.md` repeats the mistakes an AI draft usually makes. Diffing them shows what the skill changes. Running the checker on them shows what a regex can and cannot see.
+Two versions of one decision: `good-adr.md` follows the `writing` skill, and `bad-adr.md` repeats the mistakes an AI draft usually makes. Diffing them shows what the skill changes. Running the checker on them shows what a regex can and cannot see. `session-store.mjs` is illustrative code the bad version contradicts.
 
 All names, identifiers and facts in this directory are invented.
 
@@ -61,10 +61,11 @@ No check reports these. `node tests/adr/check.mjs --defects` prints the list wit
 - Environment variables inside the non-technical summary.
 - Prototype behavior stated as if it were current production behavior.
 - `The team confirmed the approach` with no named source.
+- `Cookies expire after 30 minutes` and `can already revoke a single device`, which `session-store.mjs` contradicts: it sets an eight-hour lifetime and returns `false` from `canRevokeOneSession`.
 - Session replay debugging listed as motivation although the proposal does not fix it.
 - `Continuous monitoring of Redis dashboards will prevent incidents` invents a mitigation.
 - A code snippet with no statement of where it comes from.
-- `(section 3 covers the rollout)` sends the reader elsewhere for a mechanism.
+- `Section 3 covers the rollout` sends the reader elsewhere for a mechanism.
 - A seven-participant `sequenceDiagram` with abbreviations (`CDN`, `SESS`, `PG`, `RDS`) and no legend.
 - `zero user-visible impact` is an absolute claim the proposal cannot support.
 

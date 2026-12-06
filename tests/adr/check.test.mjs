@@ -53,6 +53,12 @@ test("the calibration CLI exits 0 on the worked pair", () => {
   assert.match(out, /PASS bad-adr\.md triggered all/);
 });
 
+test("the code-truth defect has a fixture to contradict", () => {
+  const code = readFileSync(join(dir, "session-store.mjs"), "utf8");
+  assert.match(code, /SESSION_TTL_SECONDS = 60 \* 60 \* 8/);
+  assert.match(code, /return false/);
+});
+
 test("every manual defect quote still exists in bad-adr.md", () => {
   const text = readFileSync(join(dir, "bad-adr.md"), "utf8");
   const missing = manualDefects

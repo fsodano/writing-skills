@@ -37,6 +37,14 @@ Both must pass. Findings in `README.md`, `CONTRIBUTING.md`, `agents/*.md`, and `
 
 `agents/writer.md` and `agents/explainer.md` share the rule set in `skills/writing`. When a rule changes, check both prompts for a contradicting sentence, and keep their permission blocks in step with what the prompts claim. An agent that says it is read-only must not hold edit permissions it never uses.
 
+After editing either agent, regenerate the Claude Code copies:
+
+```sh
+node scripts/export-claude-agents.mjs
+```
+
+`tests/export/` fails when the copies are stale.
+
 ## Scope
 
 Keep the repository about writing and explaining text. A new skill should reuse the `writing` skill rather than restating it.

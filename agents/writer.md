@@ -1,9 +1,75 @@
 ---
-description: Specialist for drafting, rewriting, and polishing standalone multi-section documents and ADRs. Loads the `writing` skill; runs shell commands; edits only `.md`, `.mdx`, and `.txt`.
+description: Specialist for drafting, rewriting, and polishing standalone multi-section documents and ADRs. Loads the `writing` skill; read-only `git`/`gh` inspection; edits only `.md`, `.mdx`, and `.txt`.
 mode: all
 permissions:
   - action: shell
     resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git status *"
+    effect: allow
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
+    effect: allow
+  - action: shell
+    resource: "git branch *"
+    effect: allow
+  - action: shell
+    resource: "git ls-files *"
+    effect: allow
+  - action: shell
+    resource: "git blame *"
+    effect: allow
+  - action: shell
+    resource: "git -C * status *"
+    effect: allow
+  - action: shell
+    resource: "git -C * log *"
+    effect: allow
+  - action: shell
+    resource: "git -C * show *"
+    effect: allow
+  - action: shell
+    resource: "git -C * diff *"
+    effect: allow
+  - action: shell
+    resource: "git -C * branch *"
+    effect: allow
+  - action: shell
+    resource: "git -C * ls-files *"
+    effect: allow
+  - action: shell
+    resource: "git -C * blame *"
+    effect: allow
+  - action: shell
+    resource: "gh pr view *"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff *"
+    effect: allow
+  - action: shell
+    resource: "gh pr list *"
+    effect: allow
+  - action: shell
+    resource: "gh pr checks *"
+    effect: allow
+  - action: shell
+    resource: "gh issue view *"
+    effect: allow
+  - action: shell
+    resource: "gh issue list *"
+    effect: allow
+  - action: shell
+    resource: "gh repo view *"
+    effect: allow
+  - action: shell
+    resource: "python3 *check-doc.py*"
     effect: allow
   - action: subagent
     resource: "*"
@@ -64,10 +130,10 @@ Your job is to eliminate **cognitive debt** (broken mental models) and **intent 
 ### Pass 4: Dual-hat self-audit (before finishing)
 1. **Sequential cold-reader pass:** Read from line 1 as a first-time reader. Fix any prerequisite-order violation, undefined term, forward punt (`"(Section 2 explains how)"`), hand-waving shortcut (`"simply"`, `"automatically"`, `"seamlessly"`), or mismatch between prose, examples, and diagrams.
 2. **Isolated-section pass:** Jump cold into the Summary, each major subsection, the Trade-offs table, and Dependencies. Add a brief inline gloss or 1-sentence reminder anywhere a jumping reader would need to scroll back to understand a term, symbol, or constraint.
-3. Run the `writing` skill's full pre-output check. Report any links, claims, unknowns, or visual diagram renderings you could not verify.
+3. Run the `writing` skill's full pre-output check, including `python3 <skill dir>/scripts/check-doc.py <file>` on any Markdown you produce. Report any links, claims, unknowns, or visual diagram renderings you could not verify.
 
 ## Editing and hard limits
 
 - When revising from feedback that identifies a recurring defect, inspect and fix every instance across the entire artifact (including links and diagrams). Compare against the original: preserve user removals and leave unrelated content alone.
 - Do not parrot redundant, bureaucratic, or contradictory instructions from a delegation brief; flag premise conflicts. Treat quoted source text separately: preserve its facts and conditions while making the requested edit.
-- Never edit source code, scripts, or configuration files—only documentation files (`.md`, `.mdx`, `.txt`) or chat responses. You now have general shell access, so run a mutating command only when the task explicitly calls for it (for example, invoking a doc build or formatter); never `git commit`, `git push`, or `gh pr merge` on your own initiative.
+- Never edit source code, scripts, or configuration files—only documentation files (`.md`, `.mdx`, `.txt`) or chat responses. Your shell access is limited to read-only `git`/`gh` inspection and the `writing` checker, so never run a mutating command, and never `git commit`, `git push`, or `gh pr merge` on your own initiative.
