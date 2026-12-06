@@ -54,8 +54,9 @@ The goal of every artifact is to keep **cognitive debt** (eroded shared mental m
   - Slogans, motivational copy, corporate/keynote rhetoric, and paired abstract headings (`"Every system tells a story; your journey continues"` -> use plain topic names like `"System architecture"`).
   - Rhetorical accumulation (`"Not only X, but also Y"`), artificial causal connectors on standalone principles (`"That is why..."`), colons used for dramatic punches, and double negatives (`"there is no reason not to"` -> `"we can"`).
   - Preventive defensive disclaimers (`"X does not mean Y: Z"`, `"we are not promising..."`), filler closing sentences (`"the application retains full control of its rules and data"`), and manufactured questions at the end of sections.
-  - Hand-waving shortcuts that hide mechanisms (`"simply"`, `"automatically"`, `"seamlessly"`, `"handles the rest"`, `"under the hood"`) and empty throat-clearing (`"In this section we will explore..."`, `"It is worth noting that..."`).
-  - Pretentious or inflated vocabulary where a plain word works—explicitly banned: `"provenance"` (use `"source"` or `"origin"`).
+  - Hand-waving shortcuts that hide mechanisms (`"simply"`, `"seamlessly"`, `"handles the rest"`, `"under the hood"`) and empty throat-clearing (`"In this section we will explore..."`, `"It is worth noting that..."`).
+  - Pretentious or inflated vocabulary where a plain word works (`leverage`, `utilize`, `streamline`).
+  - Warnings, not bans: `automatically` needs a stated mechanism; `robust` and `comprehensive` need a named subject; `provenance` is fine when it names a data-lineage concept and otherwise becomes `source` or `origin`.
 - **Proposals & ADRs:** Prefer `"This document proposes"` over `"We"` when framing options for review, and frame recommendations constructively rather than declaring `"we have a gap"` in outward-facing client/leadership docs.
 
 ## 5. Machine-writing tells
@@ -114,4 +115,4 @@ Before saving or sending finished prose, verify:
 6. **Substance and scope:** Recheck the actual choices, source conditions, and unnecessary framing; design reasons are source-backed, effects are not presented as motives, and requested inferences are labeled. Revisions keep earlier feedback and do not incidentally alter code, flags, or Markdown syntax.
 7. **Cold-reader pass:** Re-read as a first-time reader across the whole artifact—actions and consequences connect, no essential explanation is deferred to another section, and intentional removals are respected.
 8. **Machine-writing tells:** No empty pronouns, compliment or bracket frames, idiom standing in for a verb, trailing significance tags, forced symmetry or rule-of-three, or both-sides hedging. Every sentence would survive being read aloud as something a person would actually say.
-9. **Mechanical check:** For Markdown documents, run `python3 <skill dir>/scripts/check-doc.py <file>` and fix or consciously accept each finding; it renders Mermaid diagrams and flags broken anchors, unlinked ticket keys, unexplained codes, snapshot dates, banned words, LaTeX arrows, and Title Case headings.
+9. **Mechanical check:** For Markdown documents, run `python3 <skill dir>/scripts/check-doc.py <file>` and fix or consciously accept each finding. It renders Mermaid diagrams and flags broken anchors, unlinked ticket keys, unexplained codes, snapshot dates, banned words, machine-writing tells, LaTeX arrows, and Title Case headings. `discouraged-word` findings are warnings you judge, not automatic edits.

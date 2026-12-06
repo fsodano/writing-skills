@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Tests and doc checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run checks
+        run: ./check.sh
+
+  diagrams:
+    name: Render Mermaid diagrams
+    runs-on: ubuntu-latest
+    # mermaid-cli downloads a browser on first use; a failure here means the
+    # renderer could not start, not necessarily that the diagrams are broken.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Render checks
+        run: ./check.sh --render
