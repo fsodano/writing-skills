@@ -4,6 +4,9 @@
 #   ./check.sh            tests, then the mechanical doc checks without rendering
 #   ./check.sh --render   also render every Mermaid diagram (downloads mermaid-cli)
 #
+# Set CHECK_DOC_PUPPETEER_CONFIG to a puppeteer config JSON when the renderer
+# needs extra browser flags, as it does in a CI container.
+#
 # Skill files are not run through the phrase checks: they are rule catalogs that
 # quote the phrases they ban on purpose.
 set -euo pipefail
@@ -13,7 +16,7 @@ render=0
 case "${1:-}" in
   "") ;;
   --render) render=1 ;;
-  -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "usage: ./check.sh [--render]" >&2; exit 2 ;;
 esac
 
@@ -26,11 +29,13 @@ node --test tests/*/*.test.mjs
 echo "== Mechanical doc checks"
 status=0
 for file in README.md CONTRIBUTING.md agents/*.md tests/*/README.md; do
-  if [ "$render" -eq 1 ]; then
-    echo "-- $file"
+  echo "-- $file"
+  if [ -n "${CHECK_DOC_PUPPETEER_CONFIG:-}" ]; then
+    python3 skills/writing/scripts/check-doc.py "$file" \
+      --puppeteer-config "$CHECK_DOC_PUPPETEER_CONFIG" || status=1
+  elif [ "$render" -eq 1 ]; then
     python3 skills/writing/scripts/check-doc.py "$file" || status=1
   else
-    echo "-- $file"
     python3 skills/writing/scripts/check-doc.py "$file" --no-render || status=1
   fi
 done
