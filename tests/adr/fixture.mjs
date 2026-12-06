@@ -39,6 +39,11 @@ export const manualDefects = [
     rule: "Distinguish current behavior, prototype behavior, and proposals.",
   },
   {
+    id: "code-truth-mismatch",
+    quote: "Cookies expire after 30 minutes",
+    rule: "Verify claims against the code: session-store.mjs sets an eight-hour lifetime and cannot revoke one session.",
+  },
+  {
     id: "unnamed-source",
     quote: "The team confirmed the approach during the review",
     rule: "Every number names its source; never cite unnamed sources.",

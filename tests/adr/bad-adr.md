@@ -8,7 +8,7 @@ We are moving session storage to Redis. Set `SESSION_STORE_REDIS_URL` and `AUTH_
 
 ## Current Architecture Overview
 
-Right now we use signed cookies. The prototype has already been deployed to staging and works. The team confirmed the approach during the review. A copy of the current signer is below:
+Right now we use signed cookies. Cookies expire after 30 minutes and the current signer can already revoke a single device, so the migration is mostly a performance change. The prototype has already been deployed to staging and works. The team confirmed the approach during the review. A copy of the current signer is below:
 
 ```text
 signSession(payload) -> cookie

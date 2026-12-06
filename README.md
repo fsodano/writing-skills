@@ -33,14 +33,14 @@ All four skills use the standard `SKILL.md` format and work across OpenCode, Cla
 | `spanish-teaching` | [`skills/spanish-teaching/SKILL.md`](./skills/spanish-teaching/SKILL.md) | Direct, professional Rioplatense Spanish voice, slide/`ayudamemoria` separation, and Spanish prose bans for talks, classes, slides, and educational web guides. Load alongside `writing`. |
 | `daily-notes-summary` | [`skills/daily-notes-summary/SKILL.md`](./skills/daily-notes-summary/SKILL.md) | Sourced Obsidian daily-note, meeting-transcript, and direct-report note summarization with safe, repeatable, non-destructive writes. |
 
-[`skills/index.json`](./skills/index.json) exposes all four skills as an OpenCode V2 HTTP skill catalog.
+[`skills/index.json`](./skills/index.json) exposes all four skills as an OpenCode V2 HTTP skill catalog. The first two, `writing` and `c4-diagrams`, plus both agents form the engineering-docs suite. `spanish-teaching` and `daily-notes-summary` are personal workflow skills; the catalog advertises all four, so a team that wants only the engineering-docs suite should copy those directories instead of subscribing to the catalog.
 
 ### Agents and global rules
 
 | File | Purpose | Compatibility |
 | :--- | :--- | :--- |
-| [`agents/writer.md`](./agents/writer.md) | Four-pass writer and rewriter for standalone documents and ADRs. Holds shell access for source inspection, edits only `.md`, `.mdx`, and `.txt`, and may load only the `writing`, `c4-diagrams`, and `spanish-teaching` skills. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
-| [`agents/explainer.md`](./agents/explainer.md) | Explainer for code and PRs, mental-model rebuilder for dense documents, and independent cold-reader auditor. Audits are read-only by convention: it holds shell and edit access to reproduce behavior or apply a fix the user asks for, and changes nothing otherwise. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
+| [`agents/writer.md`](./agents/writer.md) | Four-pass writer and rewriter for standalone documents and ADRs. Edits only `.md`, `.mdx`, and `.txt`; shell limited to read-only `git`/`gh` inspection and the `writing` checker; may load only the `writing`, `c4-diagrams`, and `spanish-teaching` skills. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
+| [`agents/explainer.md`](./agents/explainer.md) | Explainer for code and PRs, mental-model rebuilder for dense documents, and independent cold-reader auditor. Read-only by permission: no file edits, and shell limited to `git`/`gh` inspection and the `writing` checker. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
 | [`AGENTS.snippet.md`](./AGENTS.snippet.md) | Global rules for quick replies and the `writer -> explainer` audit loop. | Cross-agent (`AGENTS.md`, `CLAUDE.md`, or system rules). |
 
 ## How the document workflow works
@@ -114,7 +114,7 @@ mkdir -p ~/.claude/skills
 cp -R /tmp/writing-skills/skills/{writing,c4-diagrams,spanish-teaching,daily-notes-summary} ~/.claude/skills/
 ```
 
-For `writer` and `explainer` outside OpenCode, copy the Markdown body below the YAML frontmatter into your tool's custom subagent or prompt format, and add [`AGENTS.snippet.md`](./AGENTS.snippet.md) to your global `AGENTS.md` or `CLAUDE.md`.
+For `writer` and `explainer` outside OpenCode, use the generated Claude Code copies in [`dist/claude-code/agents/`](./dist/claude-code/agents/), or copy the Markdown body below the YAML frontmatter into your tool's custom subagent or prompt format. Claude Code has no permission blocks, so the copies carry a `tools` list and keep the `.md`-only and read-only limits in the prompt; that is prompt-level enforcement, not a sandbox. Add [`AGENTS.snippet.md`](./AGENTS.snippet.md) to your global `AGENTS.md` or `CLAUDE.md`.
 
 ## Customizing models
 
@@ -138,6 +138,7 @@ The repository tests itself. The skills are plain Markdown; the checks need Pyth
 | [`tests/ticket-comments/`](./tests/ticket-comments/README.md) | A rewritten ticket comment keeps identifiers, flags, conditions, and source-backed reasons, and does not invent a reason the notes do not give. |
 | [`tests/adr/`](./tests/adr/README.md) | The checker passes a good ADR and flags every seeded mechanical defect in the [worked ADR pair](./tests/adr/README.md). Diffing the two files shows the pattern. |
 | `tests/manifest/` | `skills/index.json` matches the skills on disk and lists every file a skill needs at runtime. |
+| `tests/export/` | The committed Claude Code copies in `dist/claude-code/` match `agents/`. |
 | `check-doc.py` | Every checked document (README, CONTRIBUTING, the agents, and the test READMEs) is free of broken anchors, unlinked ticket keys, snapshot dates, banned phrases, and unreadable diagrams. |
 
 Nothing here calls a model, so no test shows that `writer` or `explainer` improves a draft. The tests set a floor and catch regressions in the checks. Judge a draft by reading it against `skills/writing/SKILL.md`, and read the limits sections in the [ticket-comments](./tests/ticket-comments/README.md) and [ADR](./tests/adr/README.md) READMEs.

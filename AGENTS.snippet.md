@@ -21,7 +21,7 @@ Load the `writing` skill before drafting or editing any document, ADR, executive
 
 # High-stakes document loop
 
-For standalone ADRs, architecture proposals, or major rewrites of rough drafts:
+For standalone ADRs, architecture proposals, and rewrites that restructure a document. Route by size first: a commit message, ticket reply, small PR description, or short edit to an existing document gets one pass through the `writing` skill and no subagents.
 1. Delegate drafting or rebuilding to `@writer` (body settled before any summary).
 2. Run an independent read-only cold-reader and accuracy audit with `@explainer`.
 3. If `@explainer` finds real defects (prerequisite gaps, unverified claims, missing failure modes, broken links, or unreadable diagrams), amend the same `@writer` session to fix them across the whole artifact before presenting the result.
