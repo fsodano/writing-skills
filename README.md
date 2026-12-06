@@ -1,5 +1,7 @@
 # writing-skills
 
+[![CI](https://github.com/fsodano/writing-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/fsodano/writing-skills/actions/workflows/ci.yml)
+
 Reusable AI coding-agent skills, two specialist agent prompts (`writer` and `explainer`), and an `AGENTS.md` snippet for technical writing, architecture diagrams, code explanations, and note summarization.
 
 The core writing and explanation workflow targets two problems described in Margaret Storey's Triple Debt Model ([arXiv:2603.22106](https://arxiv.org/abs/2603.22106)):
@@ -26,8 +28,8 @@ All four skills use the standard `SKILL.md` format and work across OpenCode, Cla
 
 | Skill | File | Purpose |
 | :--- | :--- | :--- |
-| `writing` | [`skills/writing/SKILL.md`](./skills/writing/SKILL.md) | Core writing, editing, diagram, and technical-explanation rules plus a pre-output check for ADRs, specs, PRs, commits, tickets, and explanations. |
-| `c4-diagrams` | [`skills/c4-diagrams/SKILL.md`](./skills/c4-diagrams/SKILL.md) | C4 software architecture diagrams in Markdown/Mermaid (System Context L1, Container L2, Component L3, Code L4, Deployment, Dynamic) with strict abstraction purity and legends. |
+| `writing` | [`skills/writing/SKILL.md`](./skills/writing/SKILL.md) | Core writing, editing, diagram, and technical-explanation rules plus a pre-output check for ADRs, specs, PRs, commits, tickets, and explanations. Ships [`scripts/check-doc.py`](./skills/writing/scripts/check-doc.py), a report-only checker for Markdown. |
+| `c4-diagrams` | [`skills/c4-diagrams/SKILL.md`](./skills/c4-diagrams/SKILL.md) | C4 (software architecture model) diagrams in Markdown/Mermaid: System Context (L1), Container (L2), Component (L3), and Code (L4), plus System Landscape, Dynamic, and Deployment diagrams, with strict abstraction purity and legends. |
 | `spanish-teaching` | [`skills/spanish-teaching/SKILL.md`](./skills/spanish-teaching/SKILL.md) | Direct, professional Rioplatense Spanish voice, slide/`ayudamemoria` separation, and Spanish prose bans for talks, classes, slides, and educational web guides. Load alongside `writing`. |
 | `daily-notes-summary` | [`skills/daily-notes-summary/SKILL.md`](./skills/daily-notes-summary/SKILL.md) | Sourced Obsidian daily-note, meeting-transcript, and direct-report note summarization with safe, repeatable, non-destructive writes. |
 
@@ -37,8 +39,8 @@ All four skills use the standard `SKILL.md` format and work across OpenCode, Cla
 
 | File | Purpose | Compatibility |
 | :--- | :--- | :--- |
-| [`agents/writer.md`](./agents/writer.md) | Four-pass writer and rewriter for standalone documents and ADRs; edits only `.md`, `.mdx`, and `.txt` with read-only `git`/`gh` inspection. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
-| [`agents/explainer.md`](./agents/explainer.md) | Read-only explainer for code/PRs, mental-model rebuilder for dense documents, and independent cold-reader auditor. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
+| [`agents/writer.md`](./agents/writer.md) | Four-pass writer and rewriter for standalone documents and ADRs. Holds shell access for source inspection, edits only `.md`, `.mdx`, and `.txt`, and may load only the `writing`, `c4-diagrams`, and `spanish-teaching` skills. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
+| [`agents/explainer.md`](./agents/explainer.md) | Explainer for code and PRs, mental-model rebuilder for dense documents, and independent cold-reader auditor. Audits are read-only by convention: it holds shell and edit access to reproduce behavior or apply a fix the user asks for, and changes nothing otherwise. | Markdown body works in any coding agent; YAML frontmatter uses OpenCode V2 format. |
 | [`AGENTS.snippet.md`](./AGENTS.snippet.md) | Global rules for quick replies and the `writer -> explainer` audit loop. | Cross-agent (`AGENTS.md`, `CLAUDE.md`, or system rules). |
 
 ## How the document workflow works
@@ -122,9 +124,27 @@ For `writer` and `explainer` outside OpenCode, copy the Markdown body below the 
 model: provider/model-id#variant
 ```
 
-## Regression case
+## Checks
 
-Run `node --test tests/ticket-comments/check.test.mjs` to test the fixture-specific checker. [The case](./tests/ticket-comments/README.md) explains how to check a model's output and what the checker cannot verify.
+The repository tests itself. The skills are plain Markdown; the checks need Python 3 and Node 24.
+
+```sh
+./check.sh            # regression tests and mechanical doc checks
+./check.sh --render   # also render every Mermaid diagram
+```
+
+| Test | Proves |
+| :--- | :--- |
+| [`tests/ticket-comments/`](./tests/ticket-comments/README.md) | A rewritten ticket comment keeps identifiers, flags, conditions, and source-backed reasons, and does not invent a reason the notes do not give. |
+| [`tests/adr/`](./tests/adr/README.md) | The checker passes a good ADR and flags every seeded mechanical defect in the [worked ADR pair](./tests/adr/README.md). Diffing the two files shows the pattern. |
+| `tests/manifest/` | `skills/index.json` matches the skills on disk and lists every file a skill needs at runtime. |
+| `check-doc.py` | Every checked document (README, CONTRIBUTING, the agents, and the test READMEs) is free of broken anchors, unlinked ticket keys, snapshot dates, banned phrases, and unreadable diagrams. |
+
+Nothing here calls a model, so no test shows that `writer` or `explainer` improves a draft. The tests set a floor and catch regressions in the checks. Judge a draft by reading it against `skills/writing/SKILL.md`, and read the limits sections in the [ticket-comments](./tests/ticket-comments/README.md) and [ADR](./tests/adr/README.md) READMEs.
+
+## Contributing
+
+[CONTRIBUTING.md](./CONTRIBUTING.md) covers the rule that every rule names a failure mode, how to add a check, and how to keep the catalog versions current.
 
 ## License
 

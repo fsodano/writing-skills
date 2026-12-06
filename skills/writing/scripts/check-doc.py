@@ -20,8 +20,10 @@ Checks (all skip fenced code blocks and inline code unless noted):
                   writing", "last updated"
   banned-word     words and phrases the writing skill bans, including
                   machine-writing tells (idiom filler such as "fills the gap",
-                  "at its core", "delve", "leverage", "robust")
-  discouraged-word  "automatically" (warning: needs a stated mechanism)
+                  "at its core", "delve", "leverage")
+  discouraged-word  a warning, not a ban, with the reason: "automatically"
+                  (state the mechanism), "robust" and "comprehensive" (name
+                  what they cover), "provenance" (keep only for data lineage)
   significance-tag  trailing participle clauses that add import without a
                   concrete subject (", highlighting the need for X",
                   ", ensuring consistency", ", enabling faster iteration")
@@ -51,15 +53,20 @@ RENDER_TIMEOUT = 180
 
 BANNED = [
     r"simply", r"seamlessly", r"under the hood", r"handles the rest",
-    r"provenance", r"it is worth noting", r"in this section we will",
+    r"it is worth noting", r"in this section we will",
     # Machine-writing tells: idiom or filler standing in for a concrete verb.
     r"fills? the gap", r"bridges? the gap", r"comes into play", r"at its core",
     r"tells? a story", r"plays? a key role", r"is a game ?changer",
     r"the key takeaway", r"it is important to note", r"delve", r"streamline",
     r"underscor(?:e|es|ed|ing)", r"leverag(?:e|es|ed|ing)",
-    r"robust(?:ly)?", r"comprehensive(?:ly)?",
 ]
-DISCOURAGED = [r"automatically"]
+# Warnings: each corpus has legitimate uses, so the writer decides.
+DISCOURAGED = {
+    r"automatically": "state the mechanism",
+    r"robust": "name what it covers, or keep it for a defined statistical term",
+    r"comprehensive": "name what it covers",
+    r"provenance": "use source or origin unless it names a data-lineage concept",
+}
 # Trailing participle clauses a model bolts onto a sentence to add import:
 # ", highlighting the need for X", ", ensuring consistency", ", enabling ...".
 SIGNIFICANCE_TAG = re.compile(
@@ -259,7 +266,6 @@ def check_codes(lines, in_fence, out):
 
 def check_phrases(lines, in_fence, out):
     banned = re.compile(r"\b(?:" + "|".join(BANNED) + r")\b", re.I)
-    discouraged = re.compile(r"\b(?:" + "|".join(DISCOURAGED) + r")\b", re.I)
     for i, line in enumerate(lines):
         if in_fence[i]:
             continue
@@ -268,8 +274,11 @@ def check_phrases(lines, in_fence, out):
             out.append((i + 1, "snapshot-date", excerpt(line, m.start(), m.end())))
         for m in banned.finditer(masked):
             out.append((i + 1, "banned-word", excerpt(line, m.start(), m.end())))
-        for m in discouraged.finditer(masked):
-            out.append((i + 1, "discouraged-word", excerpt(line, m.start(), m.end())))
+        for pat, why in DISCOURAGED.items():
+            for m in re.finditer(rf"\b{pat}(?:ly)?\b", masked, re.I):
+                out.append((i + 1, "discouraged-word",
+                            f"{m.group(0)}: {why}: "
+                            + excerpt(line, m.start(), m.end(), 10, 30)))
         for m in SIGNIFICANCE_TAG.finditer(masked):
             out.append((i + 1, "significance-tag",
                         "trailing participle clause: "

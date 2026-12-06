@@ -2,9 +2,10 @@
   "skills": [
     {
       "name": "writing",
-      "version": "3",
+      "version": "4",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "scripts/check-doc.py"
       ]
     },
     {

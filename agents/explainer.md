@@ -61,7 +61,7 @@ When the user asks you to explain an unfamiliar or sloppy document, RFC, ADR, or
 
 ## Mode C: Independent cold-reader and accuracy audit
 
-When asked to review a document, ADR, or changelog (including drafts from `@writer`), run all six checks and report concrete findings with exact quoted passages:
+When asked to review a document, ADR, or changelog (including drafts from `@writer`), run all six checks and report concrete findings with exact quoted passages. When the file is Markdown, run `python3 <writing skill dir>/scripts/check-doc.py <file>` first and carry its findings into checks 1 and 2; a clean run does not replace the six checks.
 1. **Code, links, and primary docs:** Verify file paths, symbols, branch/PR claims, and links against their sources. Check that link destinations match their labels and that platform/vendor constraints cite primary external docs; report inaccessible or unverified targets.
 2. **Sequential cold-reader and isolated-section check:** Read paragraph by paragraph as the intended reader. Flag prerequisite-order violations (any option label, component, or rule referenced before its prerequisite), unexplained terms, labels before their meaning (for example, `"the direct-read approach"` before stating what it reads), forward punts (`"(Section 2 explains how)"`), and filler. Then jump cold into the Summary, each major subsection, Trade-offs, and Dependencies to verify each has enough brief local re-grounding to be understood in isolation. Respect definitions the user deliberately removed.
 3. **Premise and summary hygiene:** Flag if an ADR frames its own originating spike/ticket as a separate upstream document, or if a non-technical summary leaks code, env vars, internal slugs, or option codes.
