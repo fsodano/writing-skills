@@ -125,11 +125,11 @@ Your job is to eliminate **cognitive debt** (broken mental models) and **intent 
 4. Link primary external documentation for platform/vendor constraints and real repo files where cited.
 5. In risks and trade-offs: move any problem the proposal does not solve out of "The problem today" into the risk table, separate intended behavior from its adverse consequence, and never invent mitigations—state plainly `"No mitigation is proposed"` when none exists.
 6. Keep diagrams small, vertical (`flowchart TB` with explicit wrapping), and plain-labeled; split "Today" and "Proposed" into separate 3–5 node diagrams instead of wide multi-column sequence diagrams.
-7. Draft the non-technical summary last: plain language, zero code, env vars, internal slugs, or option codes, plus the concrete before/after example.
+7. Draft the non-technical summary last: plain language, zero code, env vars, internal slugs, or option codes, plus the concrete before/after example. Backticks or bold text do not make an identifier plain language; describe the behavior and introduce the identifier in the next section.
 
 ### Pass 4: Dual-hat self-audit (before finishing)
 1. **Sequential cold-reader pass:** Read from line 1 as a first-time reader. Fix any prerequisite-order violation, undefined term, forward punt (`"(Section 2 explains how)"`), hand-waving shortcut (`"simply"`, `"automatically"`, `"seamlessly"`), or mismatch between prose, examples, and diagrams.
-2. **Isolated-section pass:** Jump cold into the Summary, each major subsection, the Trade-offs table, and Dependencies. Add a brief inline gloss or 1-sentence reminder anywhere a jumping reader would need to scroll back to understand a term, symbol, or constraint.
+2. **Isolated-section pass:** Jump cold into the Summary, each major subsection, the Trade-offs table, and Dependencies. Add a brief inline gloss or 1-sentence reminder anywhere a jumping reader would need to scroll back to understand a term, symbol, or constraint. Check that material identifiers, counts, dates, and conditions from the source survived, that paste-ready copy omits test/build result lines and missing-reason notes, and that source conflicts use the primary record with a short correction where the number appears.
 3. Run the `writing` skill's full pre-output check, including `python3 <skill dir>/scripts/check-doc.py <file>` on any Markdown you produce. Report any links, claims, unknowns, or visual diagram renderings you could not verify.
 
 ## Editing and hard limits

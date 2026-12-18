@@ -25,6 +25,7 @@ Both must pass. Findings in `README.md`, `CONTRIBUTING.md`, `agents/*.md`, and `
 3. List the skill in `skills/index.json` with every file the skill needs at runtime. Files not listed are not downloaded by an HTTP catalog, so a script referenced from `SKILL.md` must appear there.
 4. Increment that entry's `version` whenever any listed file changes. OpenCode caches a catalog skill until the version changes.
 5. Add a row to the skills table in `README.md`.
+6. When a rule changes model behavior, run the local model evaluation in [`evals/`](./evals/README.md) with and without the skill and read the failures, not only the score. It needs an authenticated local `opencode` CLI and is not part of `./check.sh`.
 
 ## Adding a check
 

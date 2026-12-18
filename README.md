@@ -139,9 +139,11 @@ The repository tests itself. The skills are plain Markdown; the checks need Pyth
 | [`tests/adr/`](./tests/adr/README.md) | The checker passes a good ADR and flags every seeded mechanical defect in the [worked ADR pair](./tests/adr/README.md). Diffing the two files shows the pattern. |
 | `tests/manifest/` | `skills/index.json` matches the skills on disk and lists every file a skill needs at runtime. |
 | `tests/export/` | The committed Claude Code copies in `dist/claude-code/` match `agents/`. |
-| `check-doc.py` | Every checked document (README, CONTRIBUTING, the agents, and the test READMEs) is free of broken anchors, unlinked ticket keys, snapshot dates, banned phrases, and unreadable diagrams. |
+| `check-doc.py` | Every checked document (README, CONTRIBUTING, the agents, the eval and test READMEs) is free of broken anchors, unlinked ticket keys, snapshot dates, banned phrases, and unreadable diagrams. |
+| [`tests/checker/`](./tests/checker/check.test.mjs) | Extended machine-writing phrases, significance clauses, and warning-only words are reported without flagging concrete prose or code blocks. |
+| [`tests/evals/`](./tests/evals/evals.test.mjs) | The evaluation dataset has 48 unique tasks across 12 categories, its checks compile, and the deterministic scorer catches stale facts, forbidden claims, and word limits. |
 
-Nothing here calls a model, so no test shows that `writer` or `explainer` improves a draft. The tests set a floor and catch regressions in the checks. Judge a draft by reading it against `skills/writing/SKILL.md`, and read the limits sections in the [ticket-comments](./tests/ticket-comments/README.md) and [ADR](./tests/adr/README.md) READMEs.
+The offline checks call no model, so they do not measure whether a draft is clear. [`evals/`](./evals/README.md) is a local, model-in-the-loop benchmark with 48 synthetic writing tasks and a blind pairwise judge. It requires an authenticated local `opencode` CLI and is not part of CI. Read its [limits](./evals/README.md#limits) before treating a score as proof, and read the limits sections in the [ticket-comments](./tests/ticket-comments/README.md) and [ADR](./tests/adr/README.md) READMEs.
 
 ## Contributing
 
