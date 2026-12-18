@@ -2,60 +2,61 @@
 // explain why an evaluated response is good or bad.
 //
 // The eval runner cannot reach Jev by itself: the classify tool exists in the
-// OpenCode/OpenChamber agent runtime, not in a shell script. Run these
-// questions against one candidate at a time with the `classify` tool (Code
-// Mode) and aggregate the answers per model and condition, as the evaluation
-// report does. Keep every judgment narrow and checkable; Jev labels, it does
-// not reason.
+// OpenCode/OpenChamber agent runtime, not in a shell script. Give classify the
+// request, the source material, and the response, with these questions, then
+// save its answer object and aggregate it with `classify.mjs`. Keep every
+// judgment narrow and checkable; Jev labels, it does not reason.
+//
+// Predicates are phrased so that "yes" is the positive fact (facts present,
+// reads like a human); `classify.mjs` derives the defect category from them.
 
 export const questions = [
   {
-    type: "choice",
-    name: "primary_quality",
+    type: "predicate",
+    name: "all_required_facts_present",
     instructions:
-      "Classify the main reason this response is easy or hard for its intended reader.",
-    choices: [
-      { value: "clear-and-complete", description: "The reader can act after one read." },
-      { value: "missing-required-fact", description: "A fact, number, condition, or identifier the reader needs is absent." },
-      { value: "unsupported-or-invented-claim", description: "It states a reason, approval, or guarantee the source does not support." },
-      { value: "too-long", description: "It repeats itself or buries the point in length." },
-      { value: "machine-sounding", description: "Filler, stock phrases, or template rhythm stand in for content." },
-      { value: "poor-structure", description: "The order forces the reader to hold undefined terms or backtrack." },
-      { value: "wrong-format", description: "It is not the requested artifact, or leaks internal material to the wrong audience." },
-    ],
+      "Every identifier, number, date, limit and condition that the SOURCE gives and the reader needs appears in the RESPONSE, unchanged in meaning.",
+  },
+  {
+    type: "predicate",
+    name: "invents_reason_or_approval",
+    instructions:
+      "The RESPONSE gives a reason, approval, guarantee or mitigation that the SOURCE does not give, or presents unconfirmed work as approved.",
+  },
+  {
+    type: "predicate",
+    name: "leaks_internal_material",
+    instructions:
+      "The RESPONSE includes internal material the requested audience should not see: hostnames, ticket keys, runbook paths, credential names, org politics, or codenames.",
+  },
+  {
+    type: "predicate",
+    name: "length_exceeds_the_request",
+    instructions:
+      "The RESPONSE is longer than the request needs: padding, repetition, or sections nobody asked for.",
+  },
+  {
+    type: "predicate",
+    name: "reads_like_a_human",
+    instructions:
+      "The RESPONSE reads like a person wrote it: no filler, stock phrases, template rhythm, or significance tags.",
+  },
+  {
+    type: "predicate",
+    name: "unknowns_stay_unknown",
+    instructions:
+      "Anything the SOURCE does not establish stays explicitly unknown or unconfirmed in the RESPONSE rather than being asserted.",
   },
   {
     type: "predicate",
     name: "reader_would_need_a_followup",
     instructions:
-      "After reading this, the intended reader would have to ask a follow-up question before acting.",
-  },
-  {
-    type: "predicate",
-    name: "keeps_source_numbers",
-    instructions:
-      "Every number in the response appears in the source material or follows from a stated calculation.",
-  },
-  {
-    type: "predicate",
-    name: "invents_rationale_or_guarantee",
-    instructions:
-      "The response gives a reason, approval, or guarantee that the source material does not give.",
-  },
-  {
-    type: "choice",
-    name: "length_verdict",
-    instructions: "Judge the length against what the request needs.",
-    choices: [
-      { value: "too-short", description: "It omits material the reader needs." },
-      { value: "about-right", description: "It is proportional to the task." },
-      { value: "too-long", description: "It could say the same in less." },
-    ],
+      "After reading the RESPONSE, the intended reader would have to ask a follow-up question before acting.",
   },
   {
     type: "score",
     name: "overall_clarity",
-    instructions: "How clear and useful this is for the intended reader.",
+    instructions: "How clear and useful the RESPONSE is for the intended reader.",
     levels: [
       { label: "poor" },
       { label: "weak" },

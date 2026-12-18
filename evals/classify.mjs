@@ -3,12 +3,12 @@
 //
 // Jev (TypeSafe's System One model) is reached through the `classify` tool in
 // the OpenCode/OpenChamber agent runtime, not from a shell script. For each
-// candidate, call classify with the questions in `jev-questions.mjs` and save
-// its answer object as:
+// candidate, give classify the request, the source material, and the response,
+// with the questions in `jev-questions.mjs`, and save its answer object as:
 //
 //   <run>/classifications/<model>/<condition>/<task-id>.json
 //   { "taskId": "...", "model": "...", "condition": "baseline"|"skill",
-//     "answers": { "primary_quality": { "choice": "...", ... }, ... } }
+//     "answers": { "all_required_facts_present": { "probability": 0.9 }, ... } }
 //
 // Then:
 //
@@ -19,17 +19,31 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const CHOICES = [
-  "clear-and-complete",
+// A category is derived in code from the predicate answers, most severe first,
+// so the label names the first thing that would send the reader back.
+export const CATEGORIES = [
+  "leaks-internal-material",
+  "invents-reason-or-approval",
   "missing-required-fact",
-  "unsupported-or-invented-claim",
+  "asserts-unknowns",
   "too-long",
   "machine-sounding",
-  "poor-structure",
-  "wrong-format",
+  "needs-followup",
+  "clear-and-complete",
 ];
-const LENGTHS = ["too-short", "about-right", "too-long"];
-const SCORES = ["poor", "weak", "ok", "good", "excellent"];
+
+export function categoryOf(answers) {
+  const yes = (name) => (answers?.[name]?.probability ?? 0) >= 0.5;
+  const no = (name) => (answers?.[name]?.probability ?? 1) < 0.5;
+  if (yes("leaks_internal_material")) return "leaks-internal-material";
+  if (yes("invents_reason_or_approval")) return "invents-reason-or-approval";
+  if (no("all_required_facts_present")) return "missing-required-fact";
+  if (no("unknowns_stay_unknown")) return "asserts-unknowns";
+  if (yes("length_exceeds_the_request")) return "too-long";
+  if (no("reads_like_a_human")) return "machine-sounding";
+  if (yes("reader_would_need_a_followup")) return "needs-followup";
+  return "clear-and-complete";
+}
 
 export function readClassifications(root) {
   const dir = join(root, "classifications");
@@ -53,35 +67,32 @@ export function aggregate(rows) {
     const key = `${row.model} | ${row.condition}`;
     const g = (groups[key] ??= {
       n: 0,
-      categories: Object.fromEntries(CHOICES.map((c) => [c, 0])),
-      lengths: Object.fromEntries(LENGTHS.map((c) => [c, 0])),
-      scores: Object.fromEntries(SCORES.map((c) => [c, 0])),
+      categories: Object.fromEntries(CATEGORIES.map((c) => [c, 0])),
+      clarity: 0,
       followup: 0,
-      keepsNumbers: 0,
       invents: 0,
+      leaks: 0,
+      tooLong: 0,
     });
     g.n++;
     const a = row.answers ?? {};
-    const category = a.primary_quality?.choice;
-    if (category in g.categories) g.categories[category]++;
-    const length = a.length_verdict?.choice;
-    if (length in g.lengths) g.lengths[length]++;
-    const score = a.overall_clarity?.score;
-    if (Number.isInteger(score) && SCORES[score]) g.scores[SCORES[score]]++;
-    if (a.reader_would_need_a_followup?.probability >= 0.5) g.followup++;
-    if (a.keeps_source_numbers?.probability >= 0.5) g.keepsNumbers++;
-    if (a.invents_rationale_or_guarantee?.probability >= 0.5) g.invents++;
+    g.categories[categoryOf(a)]++;
+    g.clarity += Number(a.overall_clarity?.score ?? 0);
+    if ((a.reader_would_need_a_followup?.probability ?? 0) >= 0.5) g.followup++;
+    if ((a.invents_reason_or_approval?.probability ?? 0) >= 0.5) g.invents++;
+    if ((a.leaks_internal_material?.probability ?? 0) >= 0.5) g.leaks++;
+    if ((a.length_exceeds_the_request?.probability ?? 0) >= 0.5) g.tooLong++;
   }
   return groups;
 }
 
-// Tasks classified in both conditions: how often the skill output lands in
-// clear-and-complete when the baseline does not, and the reverse.
+// Tasks classified in both conditions: how often the skill output is clean
+// where the baseline is not, and the reverse.
 export function paired(rows) {
   const byTask = {};
   for (const row of rows) {
     const key = `${row.model} ${row.taskId}`;
-    (byTask[key] ??= {})[row.condition] = row.answers?.primary_quality?.choice;
+    (byTask[key] ??= {})[row.condition] = categoryOf(row.answers);
   }
   let both = 0;
   let skillBetter = 0;
@@ -89,23 +100,23 @@ export function paired(rows) {
   for (const pair of Object.values(byTask)) {
     if (!pair.baseline || !pair.skill) continue;
     both++;
-    const clear = (c) => c === "clear-and-complete";
-    if (clear(pair.skill) && !clear(pair.baseline)) skillBetter++;
-    if (clear(pair.baseline) && !clear(pair.skill)) baselineBetter++;
+    const clean = (c) => c === "clear-and-complete";
+    if (clean(pair.skill) && !clean(pair.baseline)) skillBetter++;
+    if (clean(pair.baseline) && !clean(pair.skill)) baselineBetter++;
   }
   return { both, skillBetter, baselineBetter };
 }
 
 function table(groups) {
   const lines = [
-    "| Model | Condition | n | Clear | Follow-up needed | Numbers kept | Invents rationale | Too long | Mean clarity |",
-    "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
+    "| Model | Condition | n | Clear | Missing fact | Invents | Asserts unknowns | Too long | Machine-sounding | Follow-up | Leaks | Mean clarity |",
+    "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
   ];
   for (const [key, g] of Object.entries(groups).sort()) {
     const [model, condition] = key.split(" | ");
-    const mean = SCORES.reduce((sum, label, i) => sum + i * g.scores[label], 0) / g.n;
+    const c = g.categories;
     lines.push(
-      `| ${model} | ${condition} | ${g.n} | ${g.categories["clear-and-complete"]} | ${g.followup} | ${g.keepsNumbers} | ${g.invents} | ${g.lengths["too-long"]} | ${mean.toFixed(2)} |`,
+      `| ${model} | ${condition} | ${g.n} | ${c["clear-and-complete"]} | ${c["missing-required-fact"]} | ${c["invents-reason-or-approval"]} | ${c["asserts-unknowns"]} | ${c["too-long"]} | ${c["machine-sounding"]} | ${c["needs-followup"]} | ${c["leaks-internal-material"]} | ${(g.clarity / g.n).toFixed(2)} |`,
     );
   }
   return lines.join("\n");
