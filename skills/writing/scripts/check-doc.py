@@ -20,13 +20,16 @@ Checks (all skip fenced code blocks and inline code unless noted):
                   writing", "last updated"
   banned-word     words and phrases the writing skill bans, including
                   machine-writing tells (idiom filler such as "fills the gap",
-                  "at its core", "delve", "leverage")
+                  "at its core", "delve", "leverage", stock transitions such
+                  as "in summary" or "as we saw earlier")
   discouraged-word  a warning, not a ban, with the reason: "automatically"
                   (state the mechanism), "robust" and "comprehensive" (name
-                  what they cover), "provenance" (keep only for data lineage)
-  significance-tag  trailing participle clauses that add import without a
-                  concrete subject (", highlighting the need for X",
-                  ", ensuring consistency", ", enabling faster iteration")
+                  what they cover), "provenance" (keep only for data lineage),
+                  and inflated words such as "pivotal" or "empower"
+  significance-tag  trailing participle or non-restrictive "which" clauses
+                  that add import without a concrete subject (", highlighting
+                  the need for X", ", ensuring consistency", ", enabling
+                  faster iteration", ", which improves reliability")
   latex-arrow     `$\\rightarrow$`, `\\to` (checked everywhere, code included)
   title-case      headings of three or more words where every major word after
                   the first is capitalised (all-caps words, words with digits
@@ -52,12 +55,23 @@ MERMAID_CLI = "@mermaid-js/mermaid-cli@11.17.1"
 RENDER_TIMEOUT = 180
 
 BANNED = [
-    r"simply", r"seamlessly", r"under the hood", r"handles the rest",
-    r"it is worth noting", r"in this section we will",
+    r"simply", r"seamless(?:ly)?", r"under the hood", r"handles the rest",
+    r"it is worth noting", r"it'?s worth noting", r"it is important to note",
+    r"it'?s important to note", r"in this section we will",
+    r"as we saw earlier", r"as mentioned earlier", r"now let'?s turn to",
+    r"let'?s dive", r"needless to say", r"in summary", r"in conclusion",
+    r"in today'?s [^.,;\n]{1,40}(?:world|landscape|market|environment)",
     # Machine-writing tells: idiom or filler standing in for a concrete verb.
     r"fills? the gap", r"bridges? the gap", r"comes into play", r"at its core",
-    r"tells? a story", r"plays? a key role", r"is a game ?changer",
-    r"the key takeaway", r"it is important to note", r"delve", r"streamline",
+    r"tells? a story", r"plays? a (?:key|crucial|vital) role",
+    r"game[- ]changer", r"key takeaways?", r"testament to", r"tapestry",
+    r"cornerstone", r"beacon of", r"realm of",
+    r"navigate the (?:landscape|complexities)", r"ever-evolving",
+    r"cutting-edge", r"state[- ]of[- ]the[- ]art",
+    r"unlock the (?:power|potential)", r"myriad of", r"plethora of",
+    r"delve", r"streamline", r"utiliz(?:e|es|ed|ing)",
+    r"there is no reason not to",
+    r"not only[^.;:\n]{0,80}but also",
     r"underscor(?:e|es|ed|ing)", r"leverag(?:e|es|ed|ing)",
 ]
 # Warnings: each corpus has legitimate uses, so the writer decides.
@@ -66,14 +80,24 @@ DISCOURAGED = {
     r"robust": "name what it covers, or keep it for a defined statistical term",
     r"comprehensive": "name what it covers",
     r"provenance": "use source or origin unless it names a data-lineage concept",
+    r"pivotal": "name the concrete effect or say important",
+    r"paramount": "say what matters most and why",
+    r"facilitate": "use a plain verb such as help or allow",
+    r"empower": "name the action the person can take",
 }
-# Trailing participle clauses a model bolts onto a sentence to add import:
-# ", highlighting the need for X", ", ensuring consistency", ", enabling ...".
+# Trailing participle or non-restrictive "which" clauses a model bolts onto a
+# sentence to add import: ", highlighting the need for X", ", ensuring
+# consistency", ", enabling ...", ", which improves reliability".
 SIGNIFICANCE_TAG = re.compile(
-    r",\s+(?:thereby\s+|further\s+|ultimately\s+)?"
+    r"(?:,\s*|;\s*|[\u2014\u2013]\s*|--\s+)"
+    r"(?:(?:thereby\s+|further\s+|ultimately\s+)?"
     r"(?:highlight|underscor|emphasiz|ensur|enabl|allow|showcas|reflect|"
-    r"demonstrat|signal|indicat|provid|offer|creat|foster|driv|help)"
-    r"\w*ing\b[^.;:,]*",
+    r"demonstrat|signal|indicat|provid|offer|creat|foster|driv|help|"
+    r"eliminat|prevent|reduc|increas|improv|simplif|keep|leav|let|"
+    r"yield|unlock|sav|cut|mak)\w*ing\b"
+    r"|which\s+(?:ensures?|enables?|allows?|helps?|highlights?|"
+    r"underscores?|demonstrates?|provides?|creates?|guarantees?)\b)"
+    r"[^.;:,]*",
     re.I,
 )
 

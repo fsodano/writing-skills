@@ -28,7 +28,7 @@ node --test tests/*/*.test.mjs
 
 echo "== Mechanical doc checks"
 status=0
-for file in README.md CONTRIBUTING.md agents/*.md tests/*/README.md; do
+for file in README.md CONTRIBUTING.md agents/*.md evals/README.md tests/*/README.md; do
   echo "-- $file"
   if [ -n "${CHECK_DOC_PUPPETEER_CONFIG:-}" ]; then
     python3 skills/writing/scripts/check-doc.py "$file" \
