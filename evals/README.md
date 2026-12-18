@@ -52,6 +52,18 @@ Useful options:
 
 The runner is for local evaluation, not CI: it calls models and needs credentials. The offline tests for the dataset and scorer run in `./check.sh`.
 
+## Classifying why a response is good or bad
+
+The judge picks a winner; Jev (TypeSafe's System One model) labels why. `jev-questions.mjs` holds the question set: a primary quality category (`clear-and-complete`, `missing-required-fact`, `unsupported-or-invented-claim`, `too-long`, `machine-sounding`, `poor-structure`, `wrong-format`), whether the reader would need a follow-up, whether source numbers survived, whether it invents rationale or a guarantee, a length verdict, and an overall clarity score.
+
+Jev answers through the `classify` tool in the OpenCode/OpenChamber agent runtime, not from a shell script. For each candidate, call classify with those questions on the candidate text and save the answer object as `<run>/classifications/<model>/<condition>/<task-id>.json` with `taskId`, `model`, `condition`, and `answers`. Then:
+
+```sh
+node evals/classify.mjs evals/runs/v2
+```
+
+It writes `classification-summary.md`: category counts, follow-up and invention rates, length verdicts, mean clarity, and how often the skill output is clear where the baseline is not.
+
 ## Judge rubric
 
 The judge receives the task request, source material, task-specific focus, and two candidates in randomized blind order. It scores each 1 to 5 on:
